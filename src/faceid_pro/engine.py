@@ -56,19 +56,23 @@ class FaceEngine:
             return feat.astype(np.float32)
         return (feat / norm).astype(np.float32)
 
-    def enroll_from_image(self, person_id: str, image_path: Path) -> int:
-        image = cv2.imread(str(image_path))
-        if image is None:
-            raise FileNotFoundError(f"Não foi possível abrir imagem: {image_path}")
-        faces = self.detect(image)
+    def enroll_from_frame(self, person_id: str, frame: np.ndarray, source: str = "memory") -> int:
+        faces = self.detect(frame)
         if len(faces) == 0:
             raise ValueError("Nenhum rosto detectado.")
 
         for face in faces:
-            embedding = self.embed(image, face)
-            self.db.add(person_id=person_id, embedding=embedding.ravel(), source=str(image_path))
+            embedding = self.embed(frame, face)
+            self.db.add(person_id=person_id, embedding=embedding.ravel(), source=source)
+
         self.db.save()
         return len(faces)
+
+    def enroll_from_image(self, person_id: str, image_path: Path) -> int:
+        image = cv2.imread(str(image_path))
+        if image is None:
+            raise FileNotFoundError(f"Não foi possível abrir imagem: {image_path}")
+        return self.enroll_from_frame(person_id=person_id, frame=image, source=str(image_path))
 
     def identify(self, image: np.ndarray) -> list[MatchResult]:
         faces = self.detect(image)

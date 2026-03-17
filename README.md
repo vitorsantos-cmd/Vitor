@@ -1,18 +1,15 @@
 # FaceID Pro
 
-Sistema de reconhecimento facial **profissional** com pipeline moderna:
+Sistema de reconhecimento facial com foco em experiência **visual** (UI), mantendo pipeline profissional:
 
 - **Detecção:** YuNet (OpenCV Zoo, ONNX)
 - **Embeddings faciais:** SFace (OpenCV Zoo, ONNX)
 - **Matching:** similaridade cosseno em banco vetorial local (JSON)
-- **Inferência em tempo real:** webcam com overlay visual
+- **Interface:** Streamlit com cadastro, identificação por upload e captura da webcam
 
-## Diferenciais
+## O que mudou
 
-- Arquitetura modular pronta para evoluir para API/serviço.
-- Download automático dos modelos na primeira execução.
-- CLI produtiva para cadastro e reconhecimento em lote ou ao vivo.
-- Fácil de integrar com bancos reais (Postgres, Redis, pgvector, Faiss).
+Agora você consegue operar tudo por uma interface web visual, sem precisar usar comandos de terminal para o fluxo principal.
 
 ## Instalação
 
@@ -22,24 +19,32 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-## Uso rápido
+## Executar interface visual
 
-### 1) Cadastrar pessoas
+```bash
+faceid-visual
+```
+
+ou diretamente:
+
+```bash
+python -m streamlit run src/faceid_pro/visual_app.py
+```
+
+## Recursos da UI
+
+- **Cadastro (Enroll):** faz upload da foto e registra a pessoa no banco vetorial.
+- **Identificação por imagem:** envia uma foto, recebe bounding boxes, label e score.
+- **Captura de webcam (snapshot):** tira uma foto e identifica automaticamente.
+- **Sidebar com parâmetros:** caminho do banco e threshold de reconhecimento.
+
+## CLI (opcional)
+
+A CLI continua disponível para automações:
 
 ```bash
 faceid enroll "vitor" ./samples/vitor_01.jpg
-faceid enroll "ana" ./samples/ana_01.jpg
-```
-
-### 2) Reconhecer em uma imagem
-
-```bash
 faceid identify-image ./samples/grupo.jpg --out ./outputs/grupo_annotated.jpg
-```
-
-### 3) Reconhecimento em tempo real
-
-```bash
 faceid run-camera --camera 0
 ```
 
@@ -52,10 +57,12 @@ src/faceid_pro/
   database.py    # banco vetorial local
   engine.py      # pipeline de detecção/embedding/matching
   cli.py         # comandos de linha de comando
+  visual_app.py  # interface visual Streamlit
+  launcher.py    # comando para subir UI
 ```
 
 ## Observações de produção
 
-- O threshold de reconhecimento (`--threshold`) precisa calibragem por ambiente e dataset.
-- Para cenários com múltiplas amostras por pessoa, considere centroids por identidade.
-- Para auditoria e segurança, versionar embeddings e registrar trilha de inferência.
+- O threshold de reconhecimento precisa calibragem por ambiente e dataset.
+- Para cenário enterprise, troque JSON por FAISS/pgvector + trilha de auditoria.
+- Em produção, coloque autenticação na UI e criptografia de dados sensíveis.
