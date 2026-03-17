@@ -31,6 +31,43 @@ ou diretamente:
 python -m streamlit run src/faceid_pro/visual_app.py
 ```
 
+
+## Preciso criar uma pasta para cada etapa?
+
+**Não.** As etapas (cadastro, identificação, câmera) são telas/ações da interface, **não pastas**.
+
+No Explorer, normalmente você só precisa garantir estas pastas no projeto:
+
+- `src/faceid_pro/` → código-fonte do sistema
+- `data/` → onde o banco `face_db.json` será salvo
+- `models/` → onde os modelos ONNX serão baixados automaticamente
+- `outputs/` → opcional, para imagens anotadas exportadas
+
+Se elas não existirem, o app cria `data/` e `models/` automaticamente quando necessário.
+
+### Estrutura recomendada no Explorer
+
+```text
+SeuProjeto/
+  src/
+    faceid_pro/
+      visual_app.py
+      engine.py
+      database.py
+      models.py
+      config.py
+      cli.py
+      launcher.py
+  data/
+    face_db.json
+  models/
+    face_detection_yunet_2023mar.onnx
+    face_recognition_sface_2021dec.onnx
+  outputs/
+  README.md
+  pyproject.toml
+```
+
 ## Recursos da UI
 
 - **Cadastro (Enroll):** faz upload da foto e registra a pessoa no banco vetorial.
